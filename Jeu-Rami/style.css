@@ -1,0 +1,900 @@
+/* ========================================== */
+/* --- VARIABLES ET RESET ---                 */
+/* ========================================== */
+:root {
+    --bois-sombre: #2b1d14;
+    --bois-clair: #4e342e;
+    --feutrine: #1e8449;
+    --feutrine-fonce: #145a32;
+    --or: #f1c40f;
+    --or-clair: #fffb96;
+    --or-fonce: #b8860b;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Montserrat', sans-serif;
+    user-select: none;
+}
+
+body {
+    background: radial-gradient(circle, var(--bois-clair) 0%, var(--bois-sombre) 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* ========================================== */
+/* --- 1. MENU PRINCIPAL (DESIGN LUXE) ---    */
+/* ========================================== */
+#menu-principal {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at 50% 0%, #1a4a2e 0%, #0d1f14 60%, #000000 100%);
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    z-index: 3000; color: white; padding: 20px; overflow-y: auto;
+}
+
+#menu-principal h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(40px, 7vw, 80px);
+    background: linear-gradient(to bottom, var(--or-clair) 0%, var(--or) 40%, var(--or-fonce) 100%);
+    -webkit-background-clip: text;
+    background-clip: text; /* Correction warning VS Code */
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0px 4px 10px rgba(0,0,0,0.8)) drop-shadow(0px 0px 20px rgba(241, 196, 15, 0.4));
+    margin-bottom: 5px;
+    text-align: center;
+    letter-spacing: 2px;
+}
+
+.sous-titre-menu {
+    font-size: clamp(12px, 1.5vw, 18px); 
+    color: #8cbc9e; 
+    margin-bottom: 60px; 
+    text-align: center;
+    letter-spacing: 4px; 
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+.grille-jeux {
+    display: flex; flex-wrap: wrap; gap: 40px; justify-content: center; max-width: 1100px;
+}
+
+.carte-jeu {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+    border: 1px solid rgba(241, 196, 15, 0.2);
+    border-radius: 25px;
+    padding: 40px 30px;
+    width: 300px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(15px);
+    overflow: hidden;
+}
+
+.effet-brillance {
+    position: absolute;
+    top: -50%; left: -50%; width: 200%; height: 200%;
+    background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0) 100%);
+    transform: rotate(45deg) translateY(-100%);
+    transition: transform 0.6s ease-in-out;
+}
+
+.carte-jeu:hover .effet-brillance {
+    transform: rotate(45deg) translateY(100%);
+}
+
+.carte-jeu:hover {
+    transform: translateY(-15px) scale(1.05);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(241, 196, 15, 0.3), inset 0 0 0 2px rgba(241, 196, 15, 0.5);
+    border-color: rgba(241, 196, 15, 0.8);
+}
+
+.icone-jeu {
+    font-size: 70px; margin-bottom: 20px;
+    filter: drop-shadow(0px 10px 15px rgba(0,0,0,0.5));
+    transition: transform 0.3s;
+}
+
+.carte-jeu:hover .icone-jeu {
+    transform: scale(1.2) translateY(-5px);
+}
+
+.carte-jeu h2 {
+    font-family: 'Cinzel', serif;
+    color: var(--or); 
+    font-size: 28px; 
+    margin-bottom: 15px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.carte-jeu p {
+    color: #b0c4b1; 
+    font-size: 15px; 
+    line-height: 1.5;
+    font-weight: 500;
+}
+
+/* Couleur vive pour la Belote et la Coinche */
+.icone-rouge {
+    color: #ff3333;
+    text-shadow: 0 0 10px rgba(255, 51, 51, 0.8), 0 0 20px rgba(255, 51, 51, 0.6), 0 0 40px rgba(255, 51, 51, 0.4);
+    -webkit-text-stroke: 1px #cc0000; 
+}
+
+.carte-jeu.bientot {
+    opacity: 0.85; cursor: not-allowed; filter: none;
+    background: linear-gradient(145deg, rgba(20, 20, 20, 0.8) 0%, rgba(0, 0, 0, 0.9) 100%);
+    border: 1px solid rgba(255, 51, 51, 0.3);
+}
+.carte-jeu.bientot:hover {
+    transform: translateY(-5px) scale(1);
+    box-shadow: 0 15px 35px rgba(255, 51, 51, 0.2);
+    border-color: rgba(255, 51, 51, 0.6);
+    background: linear-gradient(145deg, rgba(30, 30, 30, 0.9) 0%, rgba(0, 0, 0, 1) 100%);
+}
+.carte-jeu.bientot:hover .effet-brillance { transform: rotate(45deg) translateY(-100%); }
+.carte-jeu.bientot:hover .icone-jeu { transform: scale(1); }
+
+.badge-bientot {
+    position: absolute; top: 20px; right: -30px;
+    background: linear-gradient(135deg, #e74c3c, #c0392b); 
+    color: white; padding: 5px 40px;
+    font-size: 12px; font-weight: 900; text-transform: uppercase;
+    transform: rotate(45deg);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    letter-spacing: 1px;
+}
+
+/* ========================================== */
+/* --- 2. MENU D'ACCUEIL DU RAMI ---          */
+/* ========================================== */
+#ecran-accueil {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle, var(--bois-clair) 0%, var(--bois-sombre) 100%);
+    display: none; flex-direction: column; justify-content: flex-start; align-items: center;
+    z-index: 2000; color: white; overflow-y: auto; padding: 80px 20px 40px;
+}
+
+#ecran-accueil h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(30px, 5vw, 50px);
+    color: var(--or);
+    margin-bottom: 30px;
+    text-shadow: 0 0 20px rgba(241, 196, 15, 0.5);
+    text-align: center;
+}
+
+.menu-container {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 30px;
+    width: 100%; max-width: 1000px;
+}
+
+.menu-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 25px;
+    flex: 1 1 400px;
+    max-width: 500px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+    display: flex; flex-direction: column;
+}
+
+.menu-titre {
+    color: var(--or); font-size: 22px; margin-bottom: 20px;
+    text-align: center; border-bottom: 2px solid rgba(241, 196, 15, 0.3);
+    padding-bottom: 10px; font-family: 'Cinzel', serif;
+}
+
+.menu-sous-titre {
+    font-size: 15px; color: #ddd; margin-bottom: 10px;
+    font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+}
+
+.boutons-ligne { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.boutons-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+
+.separateur { height: 1px; background: rgba(255, 255, 255, 0.1); margin: 20px 0; }
+
+.input-group { display: flex; gap: 10px; }
+.input-group input {
+    flex: 1; padding: 12px; border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(0, 0, 0, 0.3); color: white;
+    font-size: 16px; text-transform: uppercase;
+    font-weight: bold; text-align: center; letter-spacing: 2px;
+    outline: none; transition: border 0.3s;
+}
+.input-group input:focus { border-color: var(--or); }
+
+.liste-salons {
+    background: rgba(0, 0, 0, 0.2); border-radius: 10px; padding: 10px;
+    min-height: 80px; max-height: 150px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 8px;
+}
+
+.chargement {
+    color: #aaa; font-style: italic; text-align: center;
+    font-size: 14px; margin-top: 15px;
+}
+
+.btn-jouer-principal {
+    margin-top: auto; font-size: 20px !important;
+    padding: 15px 30px !important; width: 100%; margin-top: 30px;
+}
+
+.btn-retour {
+    position: absolute; top: 30px; left: 30px;
+    background: rgba(0,0,0,0.6); color: #f1c40f; border: 1px solid rgba(241, 196, 15, 0.4);
+    padding: 10px 20px; border-radius: 30px; cursor: pointer; font-weight: 700;
+    transition: all 0.3s; z-index: 9999; backdrop-filter: blur(5px);
+    font-family: 'Montserrat', sans-serif;
+}
+.btn-retour:hover { 
+    background: rgba(241, 196, 15, 0.2); 
+    transform: translateX(-5px); 
+    box-shadow: 0 0 15px rgba(241, 196, 15, 0.4);
+}
+
+/* ========================================== */
+/* --- 3. LA TABLE DE JEU ---                 */
+/* ========================================== */
+#table-de-jeu {
+    background: radial-gradient(circle, var(--feutrine) 0%, var(--feutrine-fonce) 100%);
+    width: 98vw; height: 98vh; border-radius: 20px;
+    border: 10px solid #5d4037;
+    box-shadow: inset 0 0 50px rgba(0,0,0,0.6), 0 10px 30px rgba(0,0,0,0.9);
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 2vh 2vw; position: relative;
+}
+
+#adversaires { display: flex; justify-content: flex-start; gap: 15px; flex-wrap: wrap; }
+.profil-adversaire {
+    background: rgba(0, 0, 0, 0.5); padding: 1vh 2vw; border-radius: 50px;
+    display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1);
+}
+.avatar {
+    font-size: clamp(16px, 2vw, 24px); background: #34495e; border-radius: 50%;
+    width: clamp(30px, 3vw, 45px); height: clamp(30px, 3vw, 45px);
+    display: flex; justify-content: center; align-items: center;
+}
+.infos-adversaire h3 { color: #fff; font-size: clamp(12px, 1.2vw, 16px); }
+.infos-adversaire p { color: #bbb; font-size: clamp(10px, 1vw, 13px); font-weight: 700; }
+
+#zone-centrale {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-grow: 1; gap: 2vw; margin: 2vh 0;
+}
+
+.pile {
+    width: clamp(70px, 8vw, 100px); height: clamp(105px, 12vw, 150px);
+    border-radius: 10px; position: relative; box-shadow: 0 8px 15px rgba(0,0,0,0.4);
+}
+
+#pioche { cursor: pointer; transition: transform 0.2s; }
+#pioche:hover { transform: scale(1.05) translateY(-5px); }
+.carte-dos { width: 100%; height: 100%; border-radius: 10px; object-fit: cover; }
+
+#compteur-pioche {
+    position: absolute; bottom: -25px; left: 0; width: 100%; text-align: center;
+    color: #fff; font-weight: 900; font-size: clamp(12px, 1.5vw, 18px);
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+}
+
+#defausse {
+    border: 3px dashed rgba(255, 255, 255, 0.3);
+    display: flex; justify-content: center; align-items: center;
+    background: rgba(0,0,0,0.1); cursor: pointer; transition: all 0.2s;
+}
+#defausse:hover { box-shadow: 0 0 15px 5px rgba(255, 255, 255, 0.4); transform: scale(1.05); }
+#defausse img { width: 100%; height: 100%; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.5); }
+
+#combinaisons {
+    background: rgba(0, 0, 0, 0.15); flex-grow: 1; height: 100%;
+    border-radius: 20px; box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+    display: flex; flex-wrap: wrap; align-content: flex-start;
+    gap: clamp(5px, 1vw, 15px); padding: 2vh 2vw; overflow-y: auto;
+    border: 1px solid rgba(255,255,255,0.05);
+}
+
+.combinaison-groupe {
+    display: flex; background: rgba(255, 255, 255, 0.1); padding: 5px;
+    border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.2); transition: transform 0.2s;
+}
+.combinaison-groupe:hover { transform: translateY(-5px); }
+
+#zone-joueur { display: flex; flex-direction: column; align-items: center; gap: 1vh; }
+.header-joueur h2 {
+    color: #fff; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+    font-size: clamp(14px, 1.5vw, 20px); letter-spacing: 1px;
+}
+
+#main-joueur {
+    display: flex; justify-content: center; gap: clamp(3px, 0.5vw, 10px);
+    min-height: clamp(100px, 18vh, 150px); min-width: 100%; flex-wrap: nowrap;
+}
+
+.carte {
+    width: clamp(50px, 6vw, 100px); height: clamp(75px, 9vw, 150px); 
+    border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+    cursor: grab; transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    background-color: #fff; flex-shrink: 1;
+}
+.carte:hover { transform: translateY(-15px) scale(1.05); z-index: 10; }
+.carte.selectionnee {
+    transform: translateY(-25px) scale(1.05);
+    box-shadow: 0 0 20px 5px var(--or); z-index: 11; cursor: pointer;
+}
+
+.carte-table {
+    width: clamp(35px, 4.5vw, 70px); height: clamp(50px, 6.5vw, 105px);
+    border-radius: 6px; cursor: pointer; transition: all 0.2s;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+}
+.carte-table:hover { transform: translateY(-10px); }
+.carte-table.selectionnee { transform: translateY(-15px); box-shadow: 0 0 15px 4px #00d2ff; }
+
+#actions { display: flex; gap: clamp(5px, 1vw, 20px); flex-wrap: wrap; justify-content: center; }
+
+.btn-action {
+    padding: clamp(8px, 1vh, 12px) clamp(12px, 2vw, 25px);
+    font-size: clamp(11px, 1.2vw, 16px); font-weight: 700; color: white;
+    border: none; border-radius: 50px; cursor: pointer;
+    text-transform: uppercase; letter-spacing: 1px;
+    transition: all 0.2s; box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    font-family: 'Montserrat', sans-serif;
+}
+
+.btn-action:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+.btn-action:active:not(:disabled) { transform: translateY(1px); }
+.btn-action:disabled { background: #7f8c8d !important; color: #bdc3c7; cursor: not-allowed; box-shadow: none; opacity: 0.6; }
+
+.btn-bleu { background: linear-gradient(135deg, #3498db, #2980b9); }
+.btn-vert { background: linear-gradient(135deg, #2ecc71, #27ae60); }
+.btn-orange { background: linear-gradient(135deg, #e67e22, #d35400); }
+.btn-rouge { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+
+.btn-action.actif {
+    box-shadow: 0 0 15px 5px var(--or) !important;
+    transform: scale(1.05); border: 2px solid var(--or);
+}
+
+#tableau-bord {
+    position: absolute; top: 2vh; right: 2vw; display: flex; gap: 10px;
+    z-index: 100; align-items: flex-start;
+}
+.score-box {
+    background: rgba(0, 0, 0, 0.6); padding: clamp(5px, 1vh, 10px) clamp(10px, 1.5vw, 20px);
+    border-radius: 10px; color: white; text-align: center;
+    border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}
+.score-box span { display: block; font-size: clamp(9px, 0.8vw, 12px); color: #bbb; text-transform: uppercase; }
+.score-box strong { font-size: clamp(16px, 1.8vw, 24px); color: var(--or); }
+
+/* ========================================== */
+/* --- 4. ECRANS SUPERPOSÉS (MODALS, VICTOIRE) */
+/* ========================================== */
+#ecran-victoire, #ecran-passe {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    display: none; flex-direction: column; justify-content: center; align-items: center;
+    z-index: 5000; color: white; backdrop-filter: blur(10px);
+}
+#ecran-victoire { z-index: 4000; }
+#ecran-victoire h1, #ecran-passe h1 {
+    font-family: 'Cinzel', serif; font-size: clamp(30px, 5vw, 50px);
+    color: var(--or); margin-bottom: 10px;
+}
+
+#modal-regles {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.85); display: none;
+    justify-content: center; align-items: center;
+    z-index: 6000; backdrop-filter: blur(5px);
+}
+
+.contenu-regles {
+    background: #2c3e50; color: white; padding: 30px; border-radius: 15px;
+    max-width: 600px; width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    border: 2px solid var(--or);
+}
+.contenu-regles h2 { color: var(--or); text-align: center; margin-bottom: 20px; font-size: 28px; font-family: 'Cinzel', serif; }
+.contenu-regles ul { list-style-type: none; padding-left: 0; }
+.contenu-regles li { margin-bottom: 12px; font-size: 16px; line-height: 1.4; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 8px; }
+
+#statut-ia {
+    position: absolute; top: 20%; left: 50%; transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.8); color: var(--or);
+    padding: 15px 30px; border-radius: 30px; font-size: 22px; font-weight: bold;
+    border: 2px solid var(--or); box-shadow: 0 0 20px rgba(241, 196, 15, 0.5);
+    z-index: 500; animation: pulse 1.5s infinite;
+}
+@keyframes pulse {
+    0% { transform: translateX(-50%) scale(1); }
+    50% { transform: translateX(-50%) scale(1.05); }
+    100% { transform: translateX(-50%) scale(1); }
+}
+
+.carte.joker, .carte-table.joker {
+    box-shadow: 0 0 15px 5px var(--or) !important;
+    border: 2px solid var(--or);
+}
+
+/* ========================================== */
+/* --- 5. RESPONSIVE (MOBILES & TABLETTES) --- */
+/* ========================================== */
+@media (max-width: 768px) {
+    .menu-container { gap: 15px; }
+    .menu-card { padding: 15px; }
+    #ecran-accueil h1 { margin-bottom: 15px; }
+    
+    .grille-jeux { gap: 20px; }
+    .carte-jeu { width: 100%; max-width: 300px; padding: 20px; }
+    .icone-jeu { font-size: 50px; margin-bottom: 10px; }
+    
+    .boutons-grille { grid-template-columns: 1fr; }
+    .input-group { flex-direction: column; }
+    
+    #table-de-jeu { padding: 1vh 1vw; border-width: 5px; }
+    #combinaisons { padding: 10px; gap: 5px; }
+    .combinaison-groupe { padding: 3px; }
+    
+    #main-joueur { gap: 2px; }
+    .carte { width: 45px; height: 67px; }
+    .carte-table { width: 35px; height: 52px; }
+    
+    #actions { gap: 5px; margin-top: 5px; }
+    .btn-action { padding: 8px 12px; font-size: 11px; }
+}
+/* ========================================== */
+/* --- DISPOSITION AUTOUR DE LA TABLE (RAMI) --- */
+/* ========================================== */
+.zone-adversaire {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    z-index: 10;
+}
+
+#adv-haut { top: 10px; left: 50%; transform: translateX(-50%); }
+#adv-gauche { top: 50%; left: 20px; transform: translateY(-50%); }
+#adv-droite { top: 50%; right: 20px; transform: translateY(-50%); }
+
+/* On ajuste la zone centrale pour laisser de la place aux adversaires */
+#zone-centrale {
+    margin: 60px 100px; /* Laisse de l'espace sur les côtés */
+}
+
+/* ========================================================== */
+/* --- TOASTS (notifications) : partagés par TOUS les jeux --- */
+/* ========================================================== */
+#toast-container {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    z-index: 9999; display: flex; flex-direction: column; gap: 10px; align-items: center;
+    pointer-events: none; width: max-content; max-width: 92vw;
+}
+.toast {
+    background: linear-gradient(135deg, #2c3e50, #1a252f);
+    color: var(--or);
+    padding: 12px 25px;
+    border-radius: 30px;
+    border: 2px solid var(--or);
+    font-family: 'Cinzel', serif;
+    font-size: clamp(13px, 1.6vw, 18px);
+    font-weight: bold;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.8), 0 0 15px rgba(241, 196, 15, 0.3);
+    animation: slideDown 0.3s ease-out forwards, fadeOut 0.5s ease-in 2.5s forwards;
+    text-align: center;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+}
+@keyframes slideDown { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes lueur { from { box-shadow: 0 0 6px var(--or); } to { box-shadow: 0 0 18px 3px var(--or); } }
+@keyframes pulse-bouton { 0% { transform: scale(1); } 50% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes apparition { from { transform: scale(0.85) translateY(20px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+
+.icone-noire {
+    color: #ffffff;
+    text-shadow: 0 0 10px rgba(255,255,255,0.5), 0 0 25px rgba(241,196,15,0.5);
+}
+
+/* ========================================================== */
+/* --- JEUX DE PLIS (BELOTE & COINCHE) : design partagé ---   */
+/* ========================================================== */
+:root {
+    --carte-main: clamp(54px, 8.5vw, 92px);
+    --carte-pli: clamp(46px, 7vw, 78px);
+}
+
+#table-belote, #table-coinche {
+    background:
+        radial-gradient(ellipse at center, #239b52 0%, #1e8449 35%, #145a32 75%, #0b3a20 100%);
+    width: 98vw; height: 98vh; border-radius: 22px;
+    border: 10px solid #5d4037;
+    outline: 2px solid rgba(241, 196, 15, 0.25); outline-offset: -16px;
+    box-shadow: inset 0 0 70px rgba(0,0,0,0.65), 0 10px 30px rgba(0,0,0,0.9);
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 2vh 2vw; position: relative; overflow: hidden;
+}
+
+/* --- Adversaires --- */
+.adversaire-haut { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); text-align: center; z-index: 20; }
+.adversaire-gauche { position: absolute; top: 50%; left: 20px; transform: translateY(-50%); text-align: center; z-index: 20; }
+.adversaire-droite { position: absolute; top: 50%; right: 20px; transform: translateY(-50%); text-align: center; z-index: 20; }
+
+.badge-joueur {
+    background: rgba(0,0,0,0.7); color: white; padding: 5px 15px; border-radius: 20px;
+    font-weight: bold; border: 1px solid rgba(255,255,255,0.2); margin-bottom: 10px;
+    font-size: clamp(11px, 1.3vw, 15px); transition: all 0.3s;
+}
+.badge-joueur.actif { border-color: var(--or); color: var(--or); animation: lueur 1.2s ease-in-out infinite alternate; }
+
+.eventail { position: relative; display: flex; justify-content: center; align-items: center; height: 54px; }
+.dos-carte {
+    width: 34px; height: 50px; margin-left: -22px; border-radius: 5px;
+    background: #8e1b1b url('cartes/card_back_red.png') center / cover no-repeat;
+    border: 1px solid rgba(255,255,255,0.35); box-shadow: 0 3px 6px rgba(0,0,0,0.5);
+}
+.dos-carte:first-child { margin-left: 0; }
+.compteur-cartes {
+    position: absolute; right: -16px; bottom: -8px; width: 22px; height: 22px;
+    background: var(--or); color: #1a1a1a; font-weight: 900; font-size: 12px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.6);
+}
+
+/* --- Zone du pli --- */
+#zone-pli {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: min(300px, 50vw); height: min(200px, 30vh);
+    display: flex; justify-content: center; align-items: center;
+}
+.carte-pli {
+    position: absolute; width: var(--carte-pli); height: calc(var(--carte-pli) * 1.5);
+    border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+    transition: transform 0.8s cubic-bezier(0.5, -0.5, 0.5, 1.5), opacity 0.8s;
+}
+.pli-bas { bottom: -50px; left: 50%; transform: translateX(-50%); z-index: 4; }
+.pli-haut { top: -50px; left: 50%; transform: translateX(-50%) rotate(180deg); z-index: 2; }
+.pli-gauche { left: -60px; top: 50%; transform: translateY(-50%) rotate(90deg); z-index: 3; }
+.pli-droite { right: -60px; top: 50%; transform: translateY(-50%) rotate(-90deg); z-index: 1; }
+.pli-bas.collect { transform: translate(0, 600px) scale(0.3); opacity: 0; }
+.pli-gauche.collect { transform: translate(-800px, 0) rotate(90deg) scale(0.3); opacity: 0; }
+.pli-haut.collect { transform: translate(0, -600px) rotate(180deg) scale(0.3); opacity: 0; }
+.pli-droite.collect { transform: translate(800px, 0) rotate(-90deg) scale(0.3); opacity: 0; }
+
+/* --- Panneau de score --- */
+#infos-belote, #infos-coinche {
+    position: absolute; top: 20px; right: 20px; text-align: left;
+    background: rgba(0,0,0,0.65); padding: 12px 16px; border-radius: 12px; color: white;
+    border: 1px solid var(--or); min-width: 220px; z-index: 30;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+}
+#infos-belote h3, #infos-coinche h3 {
+    font-family: 'Cinzel', serif; color: var(--or); text-align: center;
+    margin-bottom: 8px; letter-spacing: 1px; font-size: 18px;
+}
+.contrat-box { font-size: 15px; font-weight: bold; margin-top: 6px; color: var(--or); text-align: center; }
+#affichage-preneur { text-align: center; color: #ddd; }
+.tableau-scores { margin-top: 10px; font-size: 14px; }
+.ts-tete, .ts-ligne { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 8px; text-align: center; padding: 3px 0; }
+.ts-tete { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #bbb; border-bottom: 1px solid rgba(255,255,255,0.2); }
+.ts-ligne span:first-child { text-align: left; font-weight: bold; }
+.ts-ligne strong { color: var(--or); font-size: 16px; }
+#info-belote-rebelote { color: var(--or); margin-top: 8px; font-weight: bold; text-align: center; }
+
+/* --- Badge d'atout bien visible --- */
+.badge-atout-geant {
+    position: absolute; top: 80px; left: 20px; display: none; align-items: center; gap: 14px;
+    background: rgba(0, 0, 0, 0.85); border: 3px solid var(--or); border-radius: 15px;
+    padding: 8px 20px; box-shadow: 0 0 20px rgba(241, 196, 15, 0.55); z-index: 900;
+    animation: apparition 0.4s ease-out;
+}
+.badge-atout-texte { display: flex; flex-direction: column; text-align: left; }
+.badge-atout-texte span { font-size: 12px; color: #ddd; text-transform: uppercase; font-weight: bold; letter-spacing: 2px; }
+.badge-atout-texte strong { color: var(--or); font-size: 14px; }
+.badge-atout-symbole { font-size: 50px; line-height: 1; text-shadow: 2px 2px 5px rgba(0,0,0,0.8); }
+.badge-atout-symbole.rouge { color: #ff3333; }
+.badge-atout-symbole.noir { color: #ffffff; }
+
+/* --- Indicateur "à vous de jouer" --- */
+#indicateur-tour {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    bottom: calc(var(--carte-main) * 1.5 + 34px);
+    background: rgba(0,0,0,0.75); color: var(--or); border: 2px solid var(--or);
+    padding: 6px 22px; border-radius: 30px; font-weight: 900; letter-spacing: 1px;
+    font-size: clamp(12px, 1.4vw, 16px); z-index: 600; display: none;
+    animation: pulse-bouton 1.4s ease-in-out infinite;
+}
+
+/* --- Votre main : en éventail --- */
+#main-belote, #main-coinche {
+    display: flex; justify-content: center; align-items: flex-end;
+    margin-top: auto; padding-bottom: 14px; position: relative; z-index: 500;
+    min-height: calc(var(--carte-main) * 1.5 + 24px);
+}
+.carte-belote, .carte-coinche {
+    width: var(--carte-main); height: calc(var(--carte-main) * 1.5);
+    margin-left: calc(var(--carte-main) * -0.3);
+    border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.5); background: #fff;
+    cursor: pointer; transition: transform 0.2s, filter 0.2s, box-shadow 0.2s;
+}
+.carte-belote:first-child, .carte-coinche:first-child { margin-left: 0; }
+.carte-belote:hover, .carte-coinche:hover { transform: translateY(-22px); z-index: 50; }
+
+/* --- Fenêtre de fin de manche --- */
+#modal-fin-manche {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: none;
+    justify-content: center; align-items: center; z-index: 8000;
+    background: rgba(0,0,0,0.72); backdrop-filter: blur(4px);
+}
+.fin-manche-box {
+    background: linear-gradient(160deg, #2c3e50, #1a252f); border: 2px solid var(--or);
+    border-radius: 18px; padding: 22px 26px; color: white; width: min(92vw, 520px);
+    text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.85), 0 0 30px rgba(241,196,15,0.3);
+    animation: apparition 0.4s ease-out;
+}
+.fin-manche-box h2 { font-family: 'Cinzel', serif; color: var(--or); font-size: clamp(22px, 3vw, 30px); }
+.fin-resultat { margin: 10px 0 4px; font-weight: 700; font-size: 15px; line-height: 1.4; }
+.fin-resultat.ok { color: #2ecc71; }
+.fin-resultat.ko { color: #ff6b6b; }
+.fin-table { width: 100%; border-collapse: collapse; margin: 14px 0 18px; font-size: 15px; }
+.fin-table th { color: #bbb; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; padding: 6px; border-bottom: 1px solid rgba(255,255,255,0.25); }
+.fin-table td { padding: 7px 6px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.fin-table td:first-child { text-align: left; color: #ddd; }
+.fin-table tr.total td { font-weight: 900; color: var(--or); border-top: 1px solid rgba(255,255,255,0.3); }
+.fin-table tr.grand-total td { font-weight: 900; font-size: 18px; color: #fff; background: rgba(241,196,15,0.15); }
+.fin-boutons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+/* --- Enchères (Belote & Coinche) --- */
+#modal-encheres {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: transparent; display: none; flex-direction: column;
+    align-items: center; justify-content: flex-start; padding-top: 20px;
+    z-index: 1000; pointer-events: none;
+}
+.encheres-box {
+    pointer-events: auto; background: #2c3e50; padding: 15px 20px; border-radius: 15px;
+    border: 2px solid var(--or); text-align: center; color: white;
+    max-width: 800px; width: 95%; max-height: 60vh; overflow-y: auto;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+}
+#table-belote .encheres-box { max-width: 500px; padding: 20px; }
+.boutons-atout { display: flex; gap: 15px; justify-content: center; margin-top: 20px; }
+.btn-atout { font-size: 30px; padding: 10px 20px; border-radius: 10px; cursor: pointer; border: none; background: white; transition: transform 0.2s; }
+.btn-atout:hover { transform: scale(1.1); }
+.btn-atout.rouge { color: #e74c3c !important; }
+.btn-atout.noir { color: #000000 !important; }
+.btn-passer { background: #7f8c8d; color: white; font-size: 18px; padding: 10px 30px; margin-top: 20px; border-radius: 20px; cursor: pointer; border: none; font-weight: bold; }
+.btn-passer:hover { background: #e74c3c; }
+.historique { display: flex; justify-content: center; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+.annonce-joueur { background: rgba(255,255,255,0.1); padding: 10px; border-radius: 8px; min-width: 100px; font-size: 14px; }
+.annonce-joueur strong { display: block; color: var(--or); margin-bottom: 5px; }
+.annonce-joueur.actif { border: 2px solid var(--or); background: rgba(241, 196, 15, 0.2); }
+.boutons-encheres { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-bottom: 15px; }
+.btn-valeur { padding: 8px 12px; border-radius: 5px; border: 1px solid #ccc; background: #34495e; color: white; cursor: pointer; font-weight: bold; font-size: 14px; }
+.btn-valeur:hover { background: var(--or); color: black; }
+.btn-valeur.speciale { background: #c0392b; border-color: #fff; }
+.boutons-couleur { display: flex; gap: 10px; justify-content: center; margin-bottom: 15px; }
+.btn-couleur { font-size: 28px; padding: 8px 20px; border-radius: 8px; cursor: pointer; border: none; background: white; transition: 0.2s; }
+.btn-couleur:hover { transform: scale(1.1); }
+.btn-couleur.rouge { color: #e74c3c !important; }
+.btn-couleur.noir { color: #000000 !important; }
+#zone-coinche { text-align: center; margin-top: 15px; display: none; border-top: 1px solid #555; padding-top: 15px; }
+.btn-coinche { background: #c0392b; color: white; font-size: 18px; padding: 10px 30px; border-radius: 10px; border: 2px solid #fff; cursor: pointer; font-weight: bold; animation: pulse-bouton 1s infinite; }
+
+/* --- Mobiles / petits écrans (Belote & Coinche) --- */
+@media (max-width: 768px) {
+    :root { --carte-main: clamp(44px, 11vw, 70px); --carte-pli: clamp(38px, 10vw, 58px); }
+    #table-belote, #table-coinche { border-width: 5px; padding: 1vh 1vw; outline-offset: -10px; }
+    #infos-belote, #infos-coinche { top: 8px; right: 8px; padding: 8px 10px; min-width: 0; }
+    #infos-belote h3, #infos-coinche h3 { font-size: 13px; margin-bottom: 4px; }
+    .tableau-scores { font-size: 11px; margin-top: 4px; }
+    .ts-tete { font-size: 9px; }
+    .ts-ligne strong { font-size: 13px; }
+    .contrat-box { font-size: 11px; }
+    #affichage-preneur { font-size: 11px !important; }
+    .badge-atout-geant { top: 56px; left: 8px; padding: 5px 12px; gap: 8px; }
+    .badge-atout-symbole { font-size: 32px; }
+    .adversaire-haut { top: 8px; }
+    .adversaire-gauche { left: 4px; }
+    .adversaire-droite { right: 4px; }
+    .dos-carte { width: 24px; height: 36px; margin-left: -16px; }
+    .eventail { height: 40px; }
+    #zone-pli { width: 210px; height: 140px; }
+    .pli-bas { bottom: -35px; } .pli-haut { top: -35px; }
+    .pli-gauche { left: -35px; } .pli-droite { right: -35px; }
+    .btn-retour { top: 8px !important; left: 8px !important; padding: 6px 12px !important; font-size: 12px; }
+    .encheres-box { padding: 10px; max-height: 55vh; }
+}
+@media (max-height: 520px) {
+    :root { --carte-main: clamp(38px, 7vw, 56px); --carte-pli: clamp(34px, 6vw, 48px); }
+    .badge-atout-symbole { font-size: 30px; }
+}
+
+/* Compteur de l'adversaire de droite : à l'intérieur de l'écran */
+.adversaire-droite .compteur-cartes { right: auto; left: -16px; }
+
+/* ========================================================== */
+/* --- ADAPTATION À TOUS LES ÉCRANS (V2)                  --- */
+/* ========================================================== */
+html { height: 100%; -webkit-text-size-adjust: 100%; }
+body {
+    height: 100vh; height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    overscroll-behavior: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+#table-belote, #table-coinche, #table-de-jeu {
+    width: calc(100vw - 8px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    height: calc(100vh - 8px); height: calc(100dvh - 8px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+#menu-principal, #ecran-accueil, #ecran-victoire, #ecran-passe, #modal-fin-manche, #modal-regles {
+    height: 100vh; height: 100dvh;
+}
+#ecran-accueil { overflow-y: auto; }
+.btn-action, .btn-passer, .btn-atout, .btn-couleur, .btn-retour { min-height: 40px; }
+
+/* Grands écrans / tablettes */
+@media (min-width: 1200px) and (min-height: 800px) {
+    :root { --carte-main: clamp(80px, 7vw, 125px); --carte-pli: clamp(70px, 6vw, 105px); }
+    .dos-carte { width: 36px; height: 54px; }
+}
+
+/* Smartphone en paysage (écran bas) */
+@media (max-height: 500px) and (orientation: landscape) {
+    :root { --carte-main: clamp(36px, 9vh, 52px); --carte-pli: clamp(32px, 8vh, 44px); }
+    #table-belote, #table-coinche, #table-de-jeu { border-width: 4px; padding: 4px 8px; }
+    #main-belote, #main-coinche { padding-bottom: 4px; min-height: calc(var(--carte-main) * 1.5 + 8px); }
+    #zone-pli { width: 190px; height: 110px; }
+    .badge-atout-geant { top: 40px; }
+    .encheres-box { max-height: 88vh; overflow-y: auto; }
+    .fin-manche-box { max-height: 92dvh; overflow-y: auto; }
+    /* Rami */
+    #zone-centrale { margin: 40px 70px; }
+    .pile { width: 56px; height: 84px; }
+    #adv-haut { top: 4px; } #adv-gauche { left: 6px; } #adv-droite { right: 6px; }
+    .carte { width: clamp(32px, 6vw, 44px); height: clamp(48px, 9vw, 66px); }
+    #main-joueur { min-height: 70px; }
+}
+
+/* Smartphone en portrait */
+@media (max-width: 768px) and (orientation: portrait) {
+    #zone-centrale { margin: 50px 6px 20px; gap: 6px; }
+    #adv-gauche, #adv-droite { top: 38%; }
+    #adv-gauche { left: 2px; } #adv-droite { right: 2px; }
+    .pile { width: 52px; height: 78px; }
+    .carte { width: clamp(30px, 8.6vw, 46px); height: clamp(45px, 13vw, 69px); }
+    #main-joueur { overflow-x: auto; justify-content: flex-start; padding: 0 4px; }
+    #main-joueur .carte:first-child { margin-left: auto; }
+    #main-joueur .carte:last-child { margin-right: auto; }
+    .menu-card { width: 100%; }
+}
+
+/* Écrans tactiles : pas d'effet de survol qui "colle" */
+@media (hover: none) {
+    .carte-belote:hover, .carte-coinche:hover, .carte:hover, .carte-table:hover,
+    #pioche:hover, #defausse:hover, .combinaison-groupe:hover, .btn-action:hover:not(:disabled) { transform: none; }
+    .carte-belote:active, .carte-coinche:active { transform: translateY(-18px); }
+}
+@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+
+/* ========================================================== */
+/* --- NOTATION PAR ÉTOILES                               --- */
+/* ========================================================== */
+#lgj-avis {
+    position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,0.8);
+    display: flex; justify-content: center; align-items: center; padding: 16px; backdrop-filter: blur(6px);
+}
+.lgj-avis-box {
+    background: #2c3e50; color: #fff; border: 2px solid var(--or); border-radius: 18px;
+    padding: clamp(16px, 4vw, 30px); width: min(92vw, 420px); max-height: 92dvh; overflow-y: auto;
+    text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.9); animation: apparition 0.3s ease-out;
+}
+.lgj-avis-box h2 { font-family: 'Cinzel', serif; color: var(--or); font-size: clamp(20px, 5vw, 26px); margin-bottom: 8px; }
+.lgj-avis-sub { opacity: 0.85; font-size: 14px; margin-bottom: 14px; }
+.lgj-etoiles { display: flex; justify-content: center; gap: clamp(2px, 1.5vw, 10px); margin-bottom: 12px; }
+.lgj-etoile {
+    background: none; border: none; cursor: pointer; font-size: clamp(36px, 10vw, 52px); line-height: 1;
+    color: #5d6d7e; transition: transform 0.15s, color 0.15s; min-height: 48px; min-width: 48px;
+}
+.lgj-etoile.on { color: var(--or); text-shadow: 0 0 12px rgba(241,196,15,0.7); }
+.lgj-etoile:hover { transform: scale(1.15); }
+#lgj-avis-suite p { margin: 8px 0; font-size: 15px; }
+#lgj-avis-suite textarea {
+    width: 100%; border-radius: 10px; border: 1px solid #888; padding: 10px; margin-bottom: 10px;
+    font-size: 15px; background: #fff; color: #222; user-select: text; resize: vertical;
+}
+.lgj-plus-tard { background: none; border: none; color: #aab7c4; text-decoration: underline; cursor: pointer; margin-top: 12px; font-size: 14px; }
+
+
+/* ========================================================== */
+/* --- JUICE & HABILLAGE (V3)                             --- */
+/* ========================================================== */
+#lgj-fx { position: fixed; inset: 0; pointer-events: none; z-index: 9990; }
+#lgj-son { position: fixed; left: 8px; bottom: 8px; z-index: 2500; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(241,196,15,.5);
+    background: rgba(0,0,0,.55); color: #fff; font-size: 20px; cursor: pointer; backdrop-filter: blur(4px); }
+
+/* Bannières d'événements */
+.fx-banniere { position: fixed; left: 50%; top: 40%; z-index: 9995; pointer-events: none; text-align: center; transform: translate(-50%, -50%);
+    animation: lgj-banniere 1.5s cubic-bezier(.2,.9,.3,1.1) forwards; padding: 14px 34px; border-radius: 16px;
+    background: linear-gradient(135deg, rgba(20,20,30,.92), rgba(40,30,10,.92)); border: 2px solid var(--or); box-shadow: 0 0 40px rgba(241,196,15,.55); max-width: 92vw; }
+.fx-banniere h2 { font-family: 'Cinzel', serif; font-size: clamp(22px, 6vw, 44px); color: var(--or); text-shadow: 0 0 18px rgba(241,196,15,.8); letter-spacing: 2px; }
+.fx-banniere p { color: #fff; font-size: clamp(13px, 3.4vw, 18px); margin-top: 4px; opacity: .9; }
+.fx-banniere.eux { border-color: #e74c3c; box-shadow: 0 0 40px rgba(231,76,60,.5); }
+.fx-banniere.eux h2 { color: #ff8c7a; text-shadow: 0 0 18px rgba(231,76,60,.8); font-size: clamp(18px, 5vw, 32px); }
+@keyframes lgj-banniere { 0% { opacity: 0; scale: .3; } 18% { opacity: 1; scale: 1.15; } 30% { scale: 1; } 80% { opacity: 1; } 100% { opacity: 0; scale: 1.05; translate: 0 -30px; } }
+
+/* "+34" flottants */
+.fx-pop { position: fixed; z-index: 9993; pointer-events: none; transform: translate(-50%, -50%); font: 900 clamp(24px, 6vw, 40px) 'Montserrat', sans-serif;
+    animation: lgj-pop 1.2s ease-out forwards; text-shadow: 0 2px 6px #000, 0 0 16px currentColor; }
+.fx-pop.nous { color: var(--or); } .fx-pop.eux { color: #ff7b6b; }
+@keyframes lgj-pop { 0% { opacity: 0; scale: .4; } 20% { opacity: 1; scale: 1.3; } 100% { opacity: 0; scale: 1; translate: 0 -70px; } }
+
+/* Distribution & éventail */
+@keyframes lgj-donne { from { translate: 0 -60vh; rotate: 0deg; opacity: 0; scale: .5; } }
+#main-belote, #main-coinche { perspective: 800px; }
+.carte-belote, .carte-coinche { transform-origin: 50% 140%; border-radius: 8px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.55)); transition: transform .18s, filter .18s; }
+.carte-belote:hover, .carte-coinche:hover { filter: drop-shadow(0 0 14px rgba(241,196,15,.85)) drop-shadow(0 10px 10px rgba(0,0,0,.6)); }
+
+/* Cartes posées sur le tapis */
+.carte-pli { animation: lgj-pose .28s cubic-bezier(.2,.9,.3,1.3) both; filter: drop-shadow(0 6px 10px rgba(0,0,0,.6)); border-radius: 8px; }
+@keyframes lgj-pose { from { scale: 1.6; opacity: 0; rotate: -10deg; } to { scale: 1; opacity: 1; rotate: 0deg; } }
+
+/* Tapis : lumière douce + grain */
+#table-belote::before, #table-coinche::before, #table-de-jeu::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0; border-radius: inherit;
+    background: radial-gradient(circle at 50% 45%, rgba(255,255,220,.14), transparent 55%),
+                repeating-linear-gradient(45deg, rgba(255,255,255,.018) 0 2px, transparent 2px 5px);
+}
+.badge-joueur { backdrop-filter: blur(6px); background: rgba(10,25,15,.65); border: 1px solid rgba(241,196,15,.35); }
+.badge-atout-geant { animation: lgj-atout 2.4s ease-in-out infinite alternate; }
+@keyframes lgj-atout { to { filter: drop-shadow(0 0 14px rgba(241,196,15,.8)); } }
+#btn-annonces { animation: pulse-bouton 1.1s ease-in-out infinite; }
+
+/* Scores */
+.score-pop { animation: lgj-score .6s ease-out; display: inline-block; }
+@keyframes lgj-score { 0% { scale: 1; } 30% { scale: 1.8; color: #f1c40f; text-shadow: 0 0 14px #f1c40f; } 100% { scale: 1; } }
+
+/* Boutons brillants */
+.btn-action { position: relative; overflow: hidden; }
+.btn-action::after { content: ''; position: absolute; top: 0; left: -120%; width: 60%; height: 100%; transform: skewX(-20deg);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transition: left .5s; }
+.btn-action:hover:not(:disabled)::after { left: 140%; }
+
+/* Menus : titre qui brille, cartes qui s'élèvent, symboles flottants */
+#menu-principal h1, #ecran-accueil h1 { background-size: 200% auto; animation: lgj-titre 5s linear infinite; }
+@keyframes lgj-titre { to { background-position: 200% center; } }
+.carte-jeu { transition: transform .25s, box-shadow .25s; }
+.carte-jeu:hover { transform: translateY(-8px) scale(1.03); box-shadow: 0 18px 40px rgba(0,0,0,.6), 0 0 28px rgba(241,196,15,.45); }
+.lgj-suits { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; opacity: .08; }
+.lgj-suits span { position: absolute; bottom: -80px; animation: lgj-monte linear infinite; }
+@keyframes lgj-monte { to { translate: 40px -115vh; rotate: 360deg; } }
+
+/* Fin de manche */
+.fin-manche-box { animation: apparition .4s cubic-bezier(.2,.9,.3,1.2); }
+.fin-table tbody tr { animation: lgj-ligne .5s ease-out both; }
+.fin-table tbody tr:nth-child(1) { animation-delay: .15s; } .fin-table tbody tr:nth-child(2) { animation-delay: .3s; }
+.fin-table tbody tr:nth-child(3) { animation-delay: .45s; } .fin-table tbody tr:nth-child(4) { animation-delay: .6s; }
+.fin-table tbody tr:nth-child(5) { animation-delay: .75s; } .fin-table tbody tr:nth-child(n+6) { animation-delay: .9s; }
+@keyframes lgj-ligne { from { opacity: 0; translate: -30px 0; } }
+.fin-resultat.ok { text-shadow: 0 0 18px rgba(46,204,113,.8); } .fin-resultat.ko { text-shadow: 0 0 18px rgba(231,76,60,.8); }
+
+/* Secousse d'écran */
+.fx-shake { animation: lgj-secousse .5s; }
+@keyframes lgj-secousse { 0%,100% { translate: 0; } 15% { translate: -10px 4px; } 30% { translate: 9px -5px; } 45% { translate: -7px 3px; } 60% { translate: 6px -3px; } 80% { translate: -3px 1px; } }
+@media (max-height: 500px) { #lgj-son { width: 36px; height: 36px; font-size: 16px; } .fx-banniere { top: 30%; padding: 8px 20px; } }
