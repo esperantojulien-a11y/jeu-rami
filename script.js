@@ -1029,6 +1029,7 @@ function finDeManche(indexGagnant) {
     let finPartie = joueurs.some(j => j.score >= 100);
     
     if (finPartie) {
+        if (window.LGJ) window.LGJ.partieTerminee('rami');
         titre = "Fin de la partie !";
         document.getElementById("btn-suivant").textContent = "Rejouer une partie";
         document.getElementById("btn-suivant").onclick = () => location.reload();

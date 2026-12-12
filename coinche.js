@@ -26,6 +26,9 @@ let coinche = false;
 let niveauDifficulteCoinche = 'facile';
 
 let enchereMax = 0;
+let niveauCoinche = 1;      // 1 = normal, 2 = coinché, 4 = surcoinché
+let phaseCoinche = false;
+let etapeCoinche = 'coinche';
 let couleurChoisie = null;
 let passeursConsecutifs = 0;
 let historiqueEncheres = ["-", "-", "-", "-"]; 
@@ -215,7 +218,7 @@ function lancerCoinche() {
     detailManche = { plis: { 1: 0, 2: 0 }, belote: { 1: 0, 2: 0 }, annonces: { 1: 0, 2: 0 } };
     plisGagnes = { 1: 0, 2: 0 };
     plisParJoueur = [0, 0, 0, 0];
-    nombrePli = 0;
+    nombrePli = 0; IA.reset();
     pliEnCours = [];
     cartesPli = [];
     atoutActuel = null;
@@ -266,9 +269,10 @@ function distribuer() {
 
 function trierMains() {
     joueurs.forEach(j => {
+        const ordre = IA.ordreCouleurs(j.main);   // alternance rouge / noir
         j.main.sort((a, b) => {
             if (a.couleur === b.couleur) return ordreNormal.indexOf(a.valeur) - ordreNormal.indexOf(b.valeur);
-            return couleursBelote.indexOf(a.couleur) - couleursBelote.indexOf(b.couleur);
+            return ordre.indexOf(a.couleur) - ordre.indexOf(b.couleur);
         });
     });
     afficherMain();
@@ -281,7 +285,7 @@ function demarrerEncheres() {
     document.getElementById('modal-encheres').style.display = 'flex';
     document.getElementById('zone-coinche').style.display = 'none';
     enchereMax = 0; couleurChoisie = null; passeursConsecutifs = 0; historiqueEncheres = ["-", "-", "-", "-"];
-    preneur = -1;
+    preneur = -1; niveauCoinche = 1; phaseCoinche = false;
     atoutSelectionneEnchere = null;
     document.querySelectorAll('.btn-couleur').forEach(b => b.style.outline = 'none');
     mettreAJourTableauEncheres(); afficherOptionsEncheres(tourActuel);
@@ -378,34 +382,17 @@ function evaluerMain(main) {
 }
 
 function iaEnchere(idJoueur) {
-    const main = joueurs[idJoueur].main; let evalScores = evaluerMain(main);
-    let bestSuit = null; let bestScore = 0;
-    for (let s of couleursBelote) { if (evalScores[s] > bestScore) { bestScore = evalScores[s]; bestSuit = s; } }
-
-    let seuil = (niveauDifficulteCoinche === 'facile') ? 60 : (niveauDifficulteCoinche === 'difficile' ? 35 : 45);
-    let doitParler = false; let nouvelleValeur = enchereMax === 0 ? 80 : enchereMax + 10; let nouvelleCouleur = bestSuit;
-    let estPartenaire = (preneur !== -1) && (joueurs[preneur].equipe === joueurs[idJoueur].equipe);
-
-    if (estPartenaire) {
-        if (enchereMax < 140 && bestScore > 30) { doitParler = true; nouvelleValeur = enchereMax + 10; nouvelleCouleur = couleurChoisie; }
-    } else {
-        if (bestScore >= seuil && enchereMax < 130) {
-            doitParler = true;
-            if (couleurChoisie && bestSuit !== couleurChoisie) { if (bestScore > 70) doitParler = true; else doitParler = false; }
-        }
-    }
-
-    if (doitParler && nouvelleValeur <= 160) {
-        enchereMax = nouvelleValeur; couleurChoisie = nouvelleCouleur; preneur = idJoueur; passeursConsecutifs = 0;
-        historiqueEncheres[idJoueur] = `${nouvelleValeur} ${getSymbole(couleurChoisie)}`;
-        afficherToast(`${joueurs[idJoueur].nom} annonce ${nouvelleValeur} au ${getSymbole(couleurChoisie)}`);
-        mettreAJourTableauEncheres();
-        setTimeout(() => { tourActuel = (tourActuel + 1) % 4; afficherOptionsEncheres(tourActuel); }, 800);
+    const d = IA.choixEnchere(joueurs[idJoueur].main, { enchereMax, couleurChoisie, preneur, id: idJoueur, joueurs, niveau: niveauDifficulteCoinche });
+    if (d) {
+        enchereMax = d.valeur; couleurChoisie = d.couleur; preneur = idJoueur; passeursConsecutifs = 0;
+        historiqueEncheres[idJoueur] = `${d.valeur} ${getSymbole(couleurChoisie)}`;
+        afficherToast(`${joueurs[idJoueur].nom} annonce ${d.valeur} au ${getSymbole(couleurChoisie)}`);
     } else {
         historiqueEncheres[idJoueur] = "Passe"; passeursConsecutifs++;
-        afficherToast(`${joueurs[idJoueur].nom} passe.`); mettreAJourTableauEncheres();
-        setTimeout(() => { tourActuel = (tourActuel + 1) % 4; afficherOptionsEncheres(tourActuel); }, 800);
+        afficherToast(`${joueurs[idJoueur].nom} passe.`);
     }
+    mettreAJourTableauEncheres();
+    setTimeout(() => { tourActuel = (tourActuel + 1) % 4; afficherOptionsEncheres(tourActuel); }, 800);
 }
 
 function aBeloteEnMain(main) {
@@ -413,18 +400,19 @@ function aBeloteEnMain(main) {
         && main.some(c => c && c.couleur === atoutActuel && c.valeur === 'dame');
 }
 
-function finirEncheres() {
+function lancerJeuApresEncheres() {
     document.getElementById('modal-encheres').style.display = 'none';
+    document.getElementById('zone-coinche').style.display = 'none';
     atoutActuel = couleurChoisie;
     contratValeur = enchereMax;
     partieBloquee = true; // bloqué le temps des annonces
 
     afficherAtoutSurJoueur();
-    afficherBadgeAtout(`${contratValeur} · ${joueurs[preneur].nom}`);
+    afficherBadgeAtout(`${contratValeur}${etiquetteCoinche()} · ${joueurs[preneur].nom}`);
 
-    document.getElementById('affichage-contrat').textContent = `Contrat : ${contratValeur} au ${getSymbole(atoutActuel)}`;
+    document.getElementById('affichage-contrat').textContent = `Contrat : ${contratValeur} au ${getSymbole(atoutActuel)}${etiquetteCoinche()}`;
     document.getElementById('affichage-preneur').textContent = `Preneur : ${joueurs[preneur].nom}`;
-    afficherToast(`Contrat : ${contratValeur} au ${getSymbole(atoutActuel)} par ${joueurs[preneur].nom}`);
+    afficherToast(`Contrat : ${contratValeur} au ${getSymbole(atoutActuel)}${etiquetteCoinche()} par ${joueurs[preneur].nom}`);
     jouerSon(sonPoser);
 
     joueurs.forEach(j => {
@@ -456,31 +444,29 @@ function finirEncheres() {
 // ANNONCES (Tierce / Cinquante / Cent) - TOUTES les couleurs, atout compris
 // ==========================================
 function detecterAnnonces(main, atout) {
+    // Détecte TOUTES les suites (plusieurs par couleur possibles : ex. 7-8-9 + valet-dame-roi = 2 tierces)
     let pointsAnnonces = 0; let messages = [];
-    let cartesParCouleur = { coeur: [], carreau: [], trefle: [], pique: [] };
-    main.forEach(c => { if (c) cartesParCouleur[c.couleur].push(c.valeur); });
+    const parCouleur = { coeur: [], carreau: [], trefle: [], pique: [] };
+    main.forEach(c => { if (c) parCouleur[c.couleur].push(ordreSuite.indexOf(c.valeur)); });
 
-    for (let coul in cartesParCouleur) {
-        let cartes = cartesParCouleur[coul];
-        if (cartes.length < 3) continue;
-        cartes.sort((a, b) => ordreSuite.indexOf(a) - ordreSuite.indexOf(b));
-        let maxSuite = 1; let suiteActuelle = 1;
-
-        for (let i = 0; i < cartes.length - 1; i++) {
-            let idxActuel = ordreSuite.indexOf(cartes[i]);
-            let idxSuivant = ordreSuite.indexOf(cartes[i + 1]);
-            if (idxSuivant === idxActuel + 1) {
-                suiteActuelle++;
-                if (suiteActuelle > maxSuite) maxSuite = suiteActuelle;
-            } else { suiteActuelle = 1; }
-        }
-
-        if (maxSuite >= 3) {
-            let pts = 0; let nom = "";
-            if (maxSuite === 3) { pts = 20; nom = "Tierce"; }
-            else if (maxSuite === 4) { pts = 50; nom = "Cinquante"; }
-            else { pts = 100; nom = "Cent"; }
-            pointsAnnonces += pts; messages.push(`${nom} au ${getSymbole(coul)} (${pts} pts)`);
+    for (const coul in parCouleur) {
+        const idx = [...new Set(parCouleur[coul])].sort((a, b) => a - b);
+        if (idx.length < 3) continue;
+        let debut = 0;
+        for (let i = 1; i <= idx.length; i++) {
+            if (i === idx.length || idx[i] !== idx[i - 1] + 1) {
+                const longueur = i - debut;
+                if (longueur >= 3) {
+                    let pts, nom;
+                    if (longueur === 3) { pts = 20; nom = "Tierce"; }
+                    else if (longueur === 4) { pts = 50; nom = "Cinquante"; }
+                    else { pts = 100; nom = "Cent"; }
+                    const haut = ordreSuite[idx[i - 1]];
+                    pointsAnnonces += pts;
+                    messages.push(`${nom} au ${getSymbole(coul)} jusqu'au ${haut} (${pts} pts)`);
+                }
+                debut = i;
+            }
         }
     }
     return { points: pointsAnnonces, messages: messages.join('<br>') };
@@ -492,7 +478,7 @@ function annoncerPoints() {
     if (res.points > 0) {
         detailManche.annonces[joueurs[0].equipe] += res.points;
         mettreAJourInfos();
-        afficherToast(`Annonces :<br>${res.messages}`);
+        afficherToast(`Annonces : +${res.points} pts<br>${res.messages}`);
         aAnnonce = true; document.getElementById('btn-annonces').style.display = 'none';
         jouerSon(sonVictoire);
     } else {
@@ -633,6 +619,7 @@ function jouerCarte(idJoueur, indexCarte) {
 
     let carteJouee = joueur.main.splice(indexCarte, 1)[0];
     if (!carteJouee) return;
+    IA.noter(idJoueur, carteJouee, couleurDemandee);
 
     jouerSon(sonPoser);
 
@@ -685,25 +672,10 @@ function choisirCarteIA(idJoueur) {
     const main = joueurs[idJoueur].main;
     if (main.length === 0) return -1;
     const couleurDemandee = pliEnCours.length > 0 ? pliEnCours[0].carte.couleur : null;
-
     const valides = [];
     main.forEach((c, i) => { if (c && estCoupValide(idJoueur, i, main, couleurDemandee, true)) valides.push(i); });
     if (valides.length === 0) return 0;
-
-    const force = (c) => c.couleur === atoutActuel ? 100 + ordreAtout.indexOf(c.valeur) : ordreNormal.indexOf(c.valeur);
-
-    let partenaireMaitre = false;
-    if (pliEnCours.length > 0) {
-        const m = trouverMaitrePli(pliEnCours);
-        partenaireMaitre = joueurs[m.joueur].equipe === joueurs[idJoueur].equipe;
-    }
-
-    if (partenaireMaitre) { // on "charge" le partenaire de points
-        valides.sort((a, b) => pointsCarte(main[b]) - pointsCarte(main[a]));
-        return valides[0];
-    }
-    valides.sort((a, b) => force(main[a]) - force(main[b]));
-    return pliEnCours.length === 0 ? valides[valides.length - 1] : valides[0];
+    return IA.choisir({ main, valides, pli: pliEnCours, atout: atoutActuel, joueurs, id: idJoueur, preneur, niveau: niveauDifficulteCoinche });
 }
 
 function resoudrePli() {
@@ -762,11 +734,11 @@ function finDeMancheCoinche() {
     const ptsD = totalManche(eqD);
     let gainP, gainD;
     if (reussi) {
-        gainP = ptsP + contratValeur;
-        gainD = ptsD;
+        gainP = (ptsP + contratValeur) * niveauCoinche;
+        gainD = niveauCoinche > 1 ? detailManche.belote[eqD] : ptsD;   // coinché : la défense ne marque que sa belote
         jouerSon(eqP === 1 ? sonVictoire : sonDefaite);
     } else {
-        gainD = 160 + contratValeur + detailManche.belote[eqD] + detailManche.annonces[eqD];
+        gainD = (160 + contratValeur) * niveauCoinche + detailManche.belote[eqD] + detailManche.annonces[eqD];
         gainP = detailManche.belote[eqP]; // la belote reste acquise
         jouerSon(eqP === 1 ? sonDefaite : sonVictoire);
     }
@@ -781,8 +753,8 @@ function finDeMancheCoinche() {
     afficherFinManche({
         titre: fin ? (nousGagnons ? "🏆 Victoire !" : "Défaite...") : "Fin de la manche",
         sousTitre: `${reussi ? '✅ Contrat réussi' : '❌ Contrat chuté (dedans)'}<br>`
-                   + `${contratValeur} ${getSymbole(atoutActuel)} · ${joueurs[preneur].nom}${capotTxt}`
-                   + (reussi ? `<br>Le preneur a fait ${ptsP} pts` : `<br>La défense marque ${160 + contratValeur}`)
+                   + `${contratValeur} ${getSymbole(atoutActuel)}${etiquetteCoinche()} · ${joueurs[preneur].nom}${capotTxt}`
+                   + (reussi ? `<br>Le preneur a fait ${ptsP} pts` : `<br>La défense marque ${(160 + contratValeur) * niveauCoinche}`)
                    + (fin ? `<br><strong>${nousGagnons ? 'Votre équipe' : "L'équipe adverse"} remporte la partie !</strong>` : ''),
         classe: (eqP === 1) === reussi ? 'ok' : 'ko',
         lignes: [
@@ -796,6 +768,64 @@ function finDeMancheCoinche() {
         texteBouton: fin ? 'Rejouer' : 'Manche suivante',
         onSuivant: () => { if (fin) scores = { 1: 0, 2: 0 }; lancerCoinche(); }
     });
+}
+
+// ==========================================
+// COINCHE & SURCOINCHE
+// ==========================================
+const etiquetteCoinche = () => niveauCoinche === 4 ? ' SURCOINCHÉ ×4' : niveauCoinche === 2 ? ' COINCHÉ ×2' : '';
+
+// Appelée quand les enchères sont terminées : les adversaires du preneur peuvent coincher
+function finirEncheres() {
+    if (phaseCoinche) return;
+    phaseCoinche = true; niveauCoinche = 1;
+    const eqP = joueurs[preneur].equipe;
+    const adversaires = [0, 1, 2, 3].filter(j => joueurs[j].equipe !== eqP);
+    if (adversaires.includes(0)) {                       // le joueur humain est dans la défense : à lui de décider
+        proposerAuJoueur('coinche');
+        return;
+    }
+    const coincheur = adversaires.find(j => IA.veutCoincher(joueurs[j].main, { couleur: couleurChoisie, valeur: enchereMax, niveau: niveauDifficulteCoinche }));
+    setTimeout(() => { if (coincheur !== undefined) appliquerCoinche(coincheur); else lancerJeuApresEncheres(); }, 900);
+}
+
+function proposerAuJoueur(etape) {
+    etapeCoinche = etape;
+    document.getElementById('zone-choix-atout').style.display = 'none';
+    document.getElementById('btn-passer-action').style.display = 'none';
+    document.getElementById('modal-encheres').style.display = 'flex';
+    const nomP = joueurs[preneur].nom, contrat = `${enchereMax} ${getSymbole(couleurChoisie)}`;
+    document.getElementById('message-enchere').textContent = etape === 'coinche' ? `${nomP} a annoncé ${contrat}.` : `Votre contrat ${contrat} est coinché !`;
+    document.getElementById('texte-coinche').textContent = etape === 'coinche'
+        ? 'Pensez-vous qu\'il va chuter ? Coincher double les points (×2).'
+        : 'Surcoincher quadruple les points (×4). Si vous chutez, la défense encaisse ×4 !';
+    document.getElementById('btn-coincher').textContent = etape === 'coinche' ? 'COINCHER ! (×2)' : 'SURCOINCHER ! (×4)';
+    document.getElementById('zone-coinche').style.display = 'block';
+}
+
+function coincher() {
+    document.getElementById('zone-coinche').style.display = 'none';
+    if (etapeCoinche === 'coinche') appliquerCoinche(0); else appliquerSurcoinche(0);
+}
+function laisserCoinche() {
+    document.getElementById('zone-coinche').style.display = 'none';
+    lancerJeuApresEncheres();
+}
+
+function appliquerCoinche(qui) {
+    niveauCoinche = 2;
+    afficherToast(`${joueurs[qui].nom} COINCHE ! (×2)`);
+    const eqP = joueurs[preneur].equipe;
+    const equipe = [0, 1, 2, 3].filter(j => joueurs[j].equipe === eqP);
+    if (equipe.includes(0)) { setTimeout(() => proposerAuJoueur('surcoinche'), 1300); return; }
+    const sur = equipe.find(j => IA.veutSurcoincher(joueurs[j].main, { couleur: couleurChoisie, valeur: enchereMax, niveau: niveauDifficulteCoinche }));
+    setTimeout(() => { if (sur !== undefined) appliquerSurcoinche(sur); else lancerJeuApresEncheres(); }, 1400);
+}
+
+function appliquerSurcoinche(qui) {
+    niveauCoinche = 4;
+    afficherToast(`${joueurs[qui].nom} SURCOINCHE ! (×4)`);
+    setTimeout(lancerJeuApresEncheres, 1400);
 }
 
 function afficherAtoutSurJoueur() {
@@ -863,6 +893,7 @@ function majIndicateurTour(monTour) {
 function afficherFinManche(o) {
     const m = document.getElementById('modal-fin-manche');
     if (!m) return;
+    if (o.fin && window.LGJ) window.LGJ.partieTerminee('coinche');
     const rows = o.lignes.map(l => `<tr class="${l[3] || ''}"><td>${l[0]}</td><td>${l[1]}</td><td>${l[2]}</td></tr>`).join('');
     document.getElementById('fin-manche-contenu').innerHTML =
         `<h2>${o.titre}</h2>

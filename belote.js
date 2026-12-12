@@ -120,7 +120,7 @@ function lancerBelote() {
     // --- REMISE À ZÉRO COMPLÈTE DE LA MANCHE ---
     detailManche = { plis: { 1: 0, 2: 0 }, belote: { 1: 0, 2: 0 }, annonces: { 1: 0, 2: 0 } };
     plisGagnes = { 1: 0, 2: 0 };
-    nombrePli = 0;
+    nombrePli = 0; IA.reset();
     pliEnCours = [];
     cartesPli = [];
     atoutActuel = null;
@@ -185,9 +185,10 @@ function distribuerPhase2() {
 
 function trierMains() {
     joueursBelote.forEach(j => {
+        const ordre = IA.ordreCouleurs(j.main);   // alternance rouge / noir
         j.main.sort((a, b) => {
             if (a.couleur === b.couleur) return ordreNormal.indexOf(a.valeur) - ordreNormal.indexOf(b.valeur);
-            return couleursBelote.indexOf(a.couleur) - couleursBelote.indexOf(b.couleur);
+            return ordre.indexOf(a.couleur) - ordre.indexOf(b.couleur);
         });
     });
     afficherMainBelote();
@@ -326,24 +327,9 @@ function iaEnchere(idJoueur) {
     if (tourActuel !== idJoueur || preneur !== -1) return;
     const main = joueursBelote[idJoueur].main;
 
-    // L'IA ne voit que ses 5 premières cartes : elle juge chaque couleur sur ce qu'elle a en main
-    const evaluer = (couleur) => {
-        let score = 0;
-        main.forEach(c => {
-            if (c.couleur === couleur) { score += 4; if (c.valeur === 'valet') score += 10; if (c.valeur === '9') score += 8; }
-        });
-        return score;
-    };
-
-    let meilleur = null, meilleurScore = 0;
-    couleursBelote.forEach(couleur => {
-        const s = evaluer(couleur);
-        if (s > meilleurScore) { meilleurScore = s; meilleur = couleur; }
-    });
-
-    // Le dernier à parler (le donneur) est un peu moins exigeant pour éviter trop de redistributions
-    const seuil = passesEnchere === 3 ? 12 : 16;
-    if (meilleur && meilleurScore >= seuil) return prendreAtout(idJoueur, meilleur);
+    // L'IA ne voit que ses 5 premières cartes : elle estime les points probables de l'équipe
+    const couleurPrise = IA.choixPrise(main, { dernier: passesEnchere === 3, niveau: niveauDifficulteBelote });
+    if (couleurPrise) return prendreAtout(idJoueur, couleurPrise);
 
     afficherToast(`${joueursBelote[idJoueur].nom} passe.`);
     passerTourEnchere();
@@ -382,31 +368,29 @@ function finirEncheres() {
 // ANNONCES (Tierce / Cinquante / Cent) - TOUTES les couleurs, atout compris
 // ==========================================
 function detecterAnnonces(main, atout) {
+    // Détecte TOUTES les suites (plusieurs par couleur possibles : ex. 7-8-9 + valet-dame-roi = 2 tierces)
     let pointsAnnonces = 0; let messages = [];
-    let cartesParCouleur = { coeur: [], carreau: [], trefle: [], pique: [] };
-    main.forEach(c => { if (c) cartesParCouleur[c.couleur].push(c.valeur); });
+    const parCouleur = { coeur: [], carreau: [], trefle: [], pique: [] };
+    main.forEach(c => { if (c) parCouleur[c.couleur].push(ordreSuite.indexOf(c.valeur)); });
 
-    for (let coul in cartesParCouleur) {
-        let cartes = cartesParCouleur[coul];
-        if (cartes.length < 3) continue;
-        cartes.sort((a, b) => ordreSuite.indexOf(a) - ordreSuite.indexOf(b));
-        let maxSuite = 1; let suiteActuelle = 1;
-
-        for (let i = 0; i < cartes.length - 1; i++) {
-            let idxActuel = ordreSuite.indexOf(cartes[i]);
-            let idxSuivant = ordreSuite.indexOf(cartes[i + 1]);
-            if (idxSuivant === idxActuel + 1) {
-                suiteActuelle++;
-                if (suiteActuelle > maxSuite) maxSuite = suiteActuelle;
-            } else { suiteActuelle = 1; }
-        }
-
-        if (maxSuite >= 3) {
-            let pts = 0; let nom = "";
-            if (maxSuite === 3) { pts = 20; nom = "Tierce"; }
-            else if (maxSuite === 4) { pts = 50; nom = "Cinquante"; }
-            else { pts = 100; nom = "Cent"; }
-            pointsAnnonces += pts; messages.push(`${nom} au ${getSymbole(coul)} (${pts} pts)`);
+    for (const coul in parCouleur) {
+        const idx = [...new Set(parCouleur[coul])].sort((a, b) => a - b);
+        if (idx.length < 3) continue;
+        let debut = 0;
+        for (let i = 1; i <= idx.length; i++) {
+            if (i === idx.length || idx[i] !== idx[i - 1] + 1) {
+                const longueur = i - debut;
+                if (longueur >= 3) {
+                    let pts, nom;
+                    if (longueur === 3) { pts = 20; nom = "Tierce"; }
+                    else if (longueur === 4) { pts = 50; nom = "Cinquante"; }
+                    else { pts = 100; nom = "Cent"; }
+                    const haut = ordreSuite[idx[i - 1]];
+                    pointsAnnonces += pts;
+                    messages.push(`${nom} au ${getSymbole(coul)} jusqu'au ${haut} (${pts} pts)`);
+                }
+                debut = i;
+            }
         }
     }
     return { points: pointsAnnonces, messages: messages.join('<br>') };
@@ -418,7 +402,7 @@ function annoncerPoints() {
     if (res.points > 0) {
         detailManche.annonces[joueursBelote[0].equipe] += res.points;
         mettreAJourInfos();
-        afficherToast(`Annonces :<br>${res.messages}`);
+        afficherToast(`Annonces : +${res.points} pts<br>${res.messages}`);
         aAnnonce = true; document.getElementById('btn-annonces').style.display = 'none';
         jouerSon(sonVictoire);
     } else {
@@ -503,6 +487,7 @@ function jouerCarte(idJoueur, indexCarte) {
 
     let carteJouee = joueur.main.splice(indexCarte, 1)[0];
     if (!carteJouee) return;
+    IA.noter(idJoueur, carteJouee, couleurDemandee);
 
     jouerSon(sonPoser);
 
@@ -559,25 +544,10 @@ function choisirCarteIA(idJoueur) {
     const main = joueursBelote[idJoueur].main;
     if (main.length === 0) return -1;
     const couleurDemandee = pliEnCours.length > 0 ? pliEnCours[0].carte.couleur : null;
-
     const valides = [];
     main.forEach((c, i) => { if (c && estCoupValide(idJoueur, i, main, couleurDemandee, true)) valides.push(i); });
     if (valides.length === 0) return 0;
-
-    const force = (c) => c.couleur === atoutActuel ? 100 + ordreAtout.indexOf(c.valeur) : ordreNormal.indexOf(c.valeur);
-
-    let partenaireMaitre = false;
-    if (pliEnCours.length > 0) {
-        const m = trouverMaitrePli(pliEnCours);
-        partenaireMaitre = joueursBelote[m.joueur].equipe === joueursBelote[idJoueur].equipe;
-    }
-
-    if (partenaireMaitre) { // on "charge" le partenaire de points
-        valides.sort((a, b) => pointsCarte(main[b]) - pointsCarte(main[a]));
-        return valides[0];
-    }
-    valides.sort((a, b) => force(main[a]) - force(main[b]));
-    return pliEnCours.length === 0 ? valides[valides.length - 1] : valides[0];
+    return IA.choisir({ main, valides, pli: pliEnCours, atout: atoutActuel, joueurs: joueursBelote, id: idJoueur, preneur, niveau: niveauDifficulteBelote });
 }
 
 function resoudrePli() {
@@ -733,6 +703,7 @@ function majIndicateurTour(monTour) {
 function afficherFinManche(o) {
     const m = document.getElementById('modal-fin-manche');
     if (!m) return;
+    if (o.fin && window.LGJ) window.LGJ.partieTerminee('belote');
     const rows = o.lignes.map(l => `<tr class="${l[3] || ''}"><td>${l[0]}</td><td>${l[1]}</td><td>${l[2]}</td></tr>`).join('');
     document.getElementById('fin-manche-contenu').innerHTML =
         `<h2>${o.titre}</h2>
