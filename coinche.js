@@ -283,7 +283,7 @@ function trierMains() {
 // ==========================================
 function demarrerEncheres() {
     document.getElementById('modal-encheres').style.display = 'flex';
-    document.getElementById('zone-coinche').style.display = 'none';
+    _el('zone-coinche').style.display = 'none';
     enchereMax = 0; couleurChoisie = null; passeursConsecutifs = 0; historiqueEncheres = ["-", "-", "-", "-"];
     preneur = -1; niveauCoinche = 1; phaseCoinche = false;
     atoutSelectionneEnchere = null;
@@ -402,7 +402,7 @@ function aBeloteEnMain(main) {
 
 function lancerJeuApresEncheres() {
     document.getElementById('modal-encheres').style.display = 'none';
-    document.getElementById('zone-coinche').style.display = 'none';
+    _el('zone-coinche').style.display = 'none';
     atoutActuel = couleurChoisie;
     contratValeur = enchereMax;
     partieBloquee = true; // bloqué le temps des annonces
@@ -773,6 +773,17 @@ function finDeMancheCoinche() {
 // ==========================================
 // COINCHE & SURCOINCHE
 // ==========================================
+// Robustesse : si un élément manque dans coinche.html (ancienne version de la page), on évite le plantage
+const _el = (id) => document.getElementById(id) || document.createElement('div');
+function assurerZoneCoinche() {
+    let z = document.getElementById('zone-coinche');
+    if (!z) { z = document.createElement('div'); z.id = 'zone-coinche'; (document.querySelector('#modal-encheres .encheres-box') || document.body).appendChild(z); }
+    if (!document.getElementById('texte-coinche') || !document.getElementById('btn-coincher')) {
+        z.innerHTML = `<p id="texte-coinche" style="color:#ff6b6b; margin-bottom: 10px;"></p>
+            <button class="btn-coinche" id="btn-coincher" onclick="coincher()">COINCHER !</button>
+            <button class="btn-passer" id="btn-laisser-coinche" onclick="laisserCoinche()" style="margin-top: 12px;">Laisser passer</button>`;
+    }
+}
 const etiquetteCoinche = () => niveauCoinche === 4 ? ' SURCOINCHÉ ×4' : niveauCoinche === 2 ? ' COINCHÉ ×2' : '';
 
 // Appelée quand les enchères sont terminées : les adversaires du preneur peuvent coincher
@@ -791,24 +802,25 @@ function finirEncheres() {
 
 function proposerAuJoueur(etape) {
     etapeCoinche = etape;
-    document.getElementById('zone-choix-atout').style.display = 'none';
-    document.getElementById('btn-passer-action').style.display = 'none';
-    document.getElementById('modal-encheres').style.display = 'flex';
+    assurerZoneCoinche();
+    _el('zone-choix-atout').style.display = 'none';
+    _el('btn-passer-action').style.display = 'none';
+    _el('modal-encheres').style.display = 'flex';
     const nomP = joueurs[preneur].nom, contrat = `${enchereMax} ${getSymbole(couleurChoisie)}`;
-    document.getElementById('message-enchere').textContent = etape === 'coinche' ? `${nomP} a annoncé ${contrat}.` : `Votre contrat ${contrat} est coinché !`;
-    document.getElementById('texte-coinche').textContent = etape === 'coinche'
+    _el('message-enchere').textContent = etape === 'coinche' ? `${nomP} a annoncé ${contrat}.` : `Votre contrat ${contrat} est coinché !`;
+    _el('texte-coinche').textContent = etape === 'coinche'
         ? 'Pensez-vous qu\'il va chuter ? Coincher double les points (×2).'
         : 'Surcoincher quadruple les points (×4). Si vous chutez, la défense encaisse ×4 !';
-    document.getElementById('btn-coincher').textContent = etape === 'coinche' ? 'COINCHER ! (×2)' : 'SURCOINCHER ! (×4)';
-    document.getElementById('zone-coinche').style.display = 'block';
+    _el('btn-coincher').textContent = etape === 'coinche' ? 'COINCHER ! (×2)' : 'SURCOINCHER ! (×4)';
+    _el('zone-coinche').style.display = 'block';
 }
 
 function coincher() {
-    document.getElementById('zone-coinche').style.display = 'none';
+    _el('zone-coinche').style.display = 'none';
     if (etapeCoinche === 'coinche') appliquerCoinche(0); else appliquerSurcoinche(0);
 }
 function laisserCoinche() {
-    document.getElementById('zone-coinche').style.display = 'none';
+    _el('zone-coinche').style.display = 'none';
     lancerJeuApresEncheres();
 }
 
@@ -894,6 +906,7 @@ function afficherFinManche(o) {
     const m = document.getElementById('modal-fin-manche');
     if (!m) return;
     if (o.fin && window.LGJ) window.LGJ.partieTerminee('coinche');
+    const gainEco = window.ECO ? window.ECO.finManche(o) : 0;
     const rows = o.lignes.map(l => `<tr class="${l[3] || ''}"><td>${l[0]}</td><td>${l[1]}</td><td>${l[2]}</td></tr>`).join('');
     document.getElementById('fin-manche-contenu').innerHTML =
         `<h2>${o.titre}</h2>
@@ -903,8 +916,9 @@ function afficherFinManche(o) {
     const zone = document.getElementById('fin-boutons');
     const btn = document.createElement('button');
     btn.className = 'btn-action btn-vert'; btn.textContent = o.texteBouton;
-    btn.onclick = () => { m.style.display = 'none'; o.onSuivant(); };
+    btn.onclick = async () => { m.style.display = 'none'; if (window.ECO) await ECO.entreManches(); o.onSuivant(); };
     zone.appendChild(btn);
+    if (window.ECO) ECO.decorerFinManche(zone, gainEco);
     if (o.fin) {
         const b2 = document.createElement('button');
         b2.className = 'btn-action btn-rouge'; b2.textContent = 'Retour au menu';
