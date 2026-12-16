@@ -898,3 +898,58 @@ body {
 .fx-shake { animation: lgj-secousse .5s; }
 @keyframes lgj-secousse { 0%,100% { translate: 0; } 15% { translate: -10px 4px; } 30% { translate: 9px -5px; } 45% { translate: -7px 3px; } 60% { translate: 6px -3px; } 80% { translate: -3px 1px; } }
 @media (max-height: 500px) { #lgj-son { width: 36px; height: 36px; font-size: 16px; } .fx-banniere { top: 30%; padding: 8px 20px; } }
+
+
+/* ========================================================== */
+/* --- ÉCONOMIE : pièces, boutique, pubs de test (V4)     --- */
+/* ========================================================== */
+#eco-pastille { position: fixed; left: 60px; bottom: 8px; z-index: 2500; height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid rgba(241,196,15,.6);
+    background: rgba(0,0,0,.6); color: #fff; font: 700 15px 'Montserrat', sans-serif; cursor: pointer; backdrop-filter: blur(4px); }
+#eco-pastille b { color: var(--or); }
+.eco-flotte { position: fixed; left: 50%; top: 18%; z-index: 9996; transform: translateX(-50%); font: 900 28px 'Montserrat', sans-serif; color: var(--or);
+    text-shadow: 0 2px 8px #000; pointer-events: none; animation: lgj-pop 1.5s ease-out forwards; }
+.eco-gain { text-align: center; color: var(--or); font-weight: 900; font-size: 20px; margin: 10px 0; }
+#eco-modal { position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,.82); display: flex; justify-content: center; align-items: center; padding: 12px; }
+.eco-box { position: relative; width: min(94vw, 460px); max-height: 92dvh; overflow-y: auto; background: #2c3e50; color: #fff; border: 2px solid var(--or);
+    border-radius: 18px; padding: 20px; box-shadow: 0 10px 40px rgba(0,0,0,.9); animation: apparition .3s ease-out; }
+.eco-box h2 { font-family: 'Cinzel', serif; color: var(--or); text-align: center; }
+.eco-box h3 { margin: 16px 0 8px; font-size: 15px; color: #aab7c4; text-transform: uppercase; letter-spacing: 1px; }
+.eco-solde { text-align: center; font-weight: 900; font-size: 20px; margin: 6px 0; }
+.eco-fermer { position: absolute; top: 8px; right: 12px; background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; min-width: 44px; min-height: 44px; }
+.eco-tapis { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.eco-t { border: 2px solid transparent; border-radius: 12px; color: #fff; padding: 14px 6px; cursor: pointer; font-weight: 700; display: flex; flex-direction: column; gap: 4px; }
+.eco-t.on { border-color: var(--or); box-shadow: 0 0 14px rgba(241,196,15,.6); } .eco-t small { opacity: .85; }
+.eco-prod { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.12); }
+.eco-prod small { opacity: .75; } .eco-lien { background: none; border: none; color: #aab7c4; text-decoration: underline; cursor: pointer; margin: 12px auto 0; display: block; }
+.eco-note { font-size: 12px; opacity: .65; text-align: center; margin-top: 10px; }
+.eco-pubtest { position: fixed; inset: 0; z-index: 9999; background: #111; color: #fff; display: flex; justify-content: center; align-items: center; text-align: center; }
+.eco-compte { font-size: 60px; font-weight: 900; color: var(--or); }
+@media (max-height: 500px) { #eco-pastille { height: 36px; left: 52px; font-size: 13px; } }
+.eco-t.dos { aspect-ratio: 2 / 3; justify-content: flex-end; border-radius: 8px; }
+.eco-prog { font-weight: 900; color: var(--or); }
+.eco-menu-btn { display: block; margin: 22px auto 0; padding: 14px 30px; font-size: 18px; position: relative; z-index: 5; }
+#eco-pastille { bottom: calc(8px + env(safe-area-inset-bottom)); }
+
+/* Bouton de langue FR / EN */
+#lgj-langue { position: fixed; left: 8px; bottom: calc(60px + env(safe-area-inset-bottom)); z-index: 2500; height: 36px; padding: 0 12px; border-radius: 18px;
+    border: 1px solid rgba(241,196,15,.5); background: rgba(0,0,0,.55); color: #fff; font: 700 13px 'Montserrat', sans-serif; cursor: pointer; backdrop-filter: blur(4px); }
+@media (max-height: 500px) { #lgj-langue { bottom: calc(52px + env(safe-area-inset-bottom)); height: 30px; font-size: 11px; } }
+
+/* ========================================================== */
+/* --- ENCHÈRES : fenêtre compacte, "Passer" toujours visible --- */
+/* ========================================================== */
+#modal-encheres { padding-top: 8px; }
+.encheres-box { max-height: min(62%, 520px); padding: 10px 14px; }
+.encheres-box h2 { font-size: 20px !important; margin: 0 0 6px !important; }
+.encheres-box .historique { margin-bottom: 6px; gap: 6px; }
+.encheres-box .annonce-joueur { min-width: 74px; padding: 4px 8px; font-size: 13px; }
+.encheres-box .annonce-joueur strong { margin-bottom: 1px; font-size: 13px; }
+#message-enchere { margin: 2px 0 6px !important; font-size: 15px; }
+.encheres-box .boutons-couleur { margin-bottom: 6px; gap: 8px; }
+.encheres-box .btn-couleur { font-size: 22px; padding: 2px 14px; min-height: 36px; line-height: 1.2; }
+.encheres-box .btn-atout { font-size: 24px; padding: 4px 14px; min-height: 36px; }
+.encheres-box .boutons-encheres { margin-bottom: 6px; gap: 4px; }
+.encheres-box .btn-valeur { padding: 6px 9px; font-size: 13px; min-height: 34px; }
+/* Le bouton Passer reste collé en bas de la fenêtre, même si la liste doit défiler */
+.encheres-box .btn-passer { position: sticky; bottom: 0; z-index: 3; margin: 4px auto 0; padding: 8px 30px; box-shadow: 0 0 0 8px #2c3e50; }
+.encheres-box #zone-coinche .btn-coinche, .encheres-box #zone-coinche .btn-passer { margin-top: 6px; }
